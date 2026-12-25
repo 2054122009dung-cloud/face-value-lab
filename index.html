@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Value Lab</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --surface-color: #1e293b;
+            --primary-color: #38bdf8;
+            --primary-hover: #0284c7;
+            --danger-color: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .dashboard-container {
+            width: 100%;
+            max-width: 900px;
+            display: none; /* Hidden until genetic verification */
+        }
+
+        /* --- Login Screen Styles --- */
+        #loginScreen {
+            max-width: 400px;
+            width: 100%;
+            margin-top: 10vh;
+            text-align: center;
+        }
+
+        #loginScreen input {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 20px 0;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 1rem;
+        }
+        
+        #loginScreen input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        #loginScreen button {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary-color);
+            color: #0f172a;
+            border: none;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        #loginScreen button:hover {
+            background: var(--primary-hover);
+            color: white;
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        /* Tabs Styles */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: var(--surface-color);
+            padding: 8px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            flex-wrap: wrap; 
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-btn.active {
+            background: var(--primary-color);
+            color: #0f172a;
+            box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+        }
+
+        /* Content Area */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Module Cards */
+        .card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            text-decoration: none;
+            color: var(--text-main);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-color);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--primary-color);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .card h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            flex-grow: 1;
+        }
+
+        .card-footer {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: var(--primary-color);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .card-footer::after {
+            content: '→';
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover .card-footer::after {
+            transform: translateX(5px);
+        }
+
+        /* History Tab Specific Styles */
+        .history-header {
+            grid-column: 1 / -1; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 15px;
+            padding: 0 10px;
+        }
+
+        .btn-danger {
+            background: var(--danger-color); 
+            color: white; 
+            border: none; 
+            padding: 8px 15px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+    
+        /* Face Value Lab theme */
+        :root{--bg-color:#0b1020;--surface-color:#141b30;--primary-color:#8aa4ff;--primary-hover:#5c78e6;--border-color:#27314f}
+        body{background:radial-gradient(900px 500px at 50% -10%,#1c2850,transparent),var(--bg-color)}
+        .dashboard-container{max-width:1040px}
+        header{text-align:left;border-bottom:1px solid var(--border-color);padding-bottom:20px;margin-bottom:24px}
+        header h1{background:none;-webkit-text-fill-color:var(--text-main);color:var(--text-main)}
+        .tab-btn.active{box-shadow:none}
+        .card:hover{transform:none;box-shadow:0 0 0 1px var(--primary-color)}
+        .soon{cursor:default;border-style:dashed}.soon:hover{box-shadow:none;border-color:var(--border-color)}
+        @media(min-width:760px){
+          .dashboard-container{grid-template-columns:200px 1fr;column-gap:24px;align-items:start}
+          header{grid-column:1/-1}
+          .tabs{flex-direction:column;grid-column:1;grid-row:2}
+          .tab-btn{text-align:left;flex:none}
+          .tab-content{grid-column:2;grid-row:2}
+        }
+        @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+    </style>
+</head>
+<body>
+
+    <div id="loginScreen" class="card">
+        <div class="card-icon" style="margin: 0 auto 15px auto;">FV</div>
+        <h3>Face Value Lab</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 5px;">Enter your access code to continue.</p>
+        
+        <input type="text" id="codeBox" placeholder="Access code">
+        <button onclick="checkMyCode()">Enter lab</button>
+    </div>
+
+    <div id="mainDashboard" class="dashboard-container">
+        <header>
+            <h1>Face Value Lab</h1>
+            <p>Advanced Facial Proportion & Harmony Analysis System</p>
+        </header>
+
+        <div class="tabs"><button class="tab-btn active" onclick="openTab('harmony')">Harmony</button><button class="tab-btn" onclick="openTab('dimorphism')">Dimorphism</button><button class="tab-btn" onclick="openTab('angularity')">Angularity</button><button class="tab-btn" onclick="openTab('coloring')">Phenotypes</button><button class="tab-btn" onclick="openTab('appeal')">Appeal</button><button class="tab-btn" onclick="openTab('misc')">Misc</button><button class="tab-btn" onclick="openTab('history')">My stats</button></div>
+
+        <div id="harmony" class="tab-content active">
+            <div onclick="openLab('lab1/')" class="card">
+                <div class="card-icon">F</div>
+                <h3>Front Harmony</h3>
+                <p>Analyze the golden ratio, symmetry, and overall facial harmony from the front profile.</p>
+                <div class="card-footer">Initiate Lab 1</div>
+            </div>
+
+            <div onclick="openLab('lab2/')" class="card">
+                <div class="card-icon">S</div>
+                <h3>Side Harmony</h3>
+                <p>Evaluate the side profile, jawline contour, nasal projection, and chin projection for lateral balance.</p>
+                <div class="card-footer">Initiate Lab 2</div>
+            </div>
+        </div>
+
+        <div id="coloring" class="tab-content">
+            <div onclick="openLab('lab3/')" class="card">
+                <div class="card-icon">C</div>
+                <h3>Coloring & Features</h3>
+                <p>Analyze skin contrast, phenotype archetype, and feature density.</p>
+                <div class="card-footer">Initiate Lab 3</div>
+            </div>
+        </div>
+
+        <div id="angularity" class="tab-content">
+            <div onclick="openLab('lab4/')" class="card">
+                <div class="card-icon">A</div>
+                <h3>Angularity</h3>
+                <p>Measure jaw, cheekbone and chin angularity.</p>
+                <div class="card-footer">Initiate Lab 4</div>
+            </div>
+        </div>
+
+        <div id="dimorphism" class="tab-content"><div onclick="openLab('lab4/')" class="card"><div class="card-icon">D</div><h3>Dimorphism</h3><p>Measure dimorphic features from front and side views.</p><div class="card-footer">Initiate Lab 4</div></div></div>
+
+        <div id="appeal" class="tab-content"><div class="card soon"><h3>Appeal</h3><p>This pillar has no lab yet.</p></div></div>
+
+        <div id="misc" class="tab-content"><div class="card soon"><h3>Misc</h3><p>This pillar has no lab yet.</p></div></div>
+
+        <div id="history" class="tab-content">
+            <div class="history-header">
+                <h2 style="font-size: 1.5rem;">Personal Mogging History</h2>
+                <button onclick="clearHistory()" class="btn-danger">Clear Data</button>
+            </div>
+            
+            <div id="statsContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; width: 100%; grid-column: 1 / -1;">
+            </div>
+        </div>
+    </div>
+<script>
+    // --- LOOKSMAX GATEKEEPER LOGIC ---
+    const defaultCodes = {
+        "GIGACHAD-ASCENSION": 0,
+        "POSITIVE-CANTHAL": 0,
+        "MEWING-STREAK-365": 0,
+        "BONE-SMASHER": 0
+    };
+
+    let vipCodesDB = JSON.parse(localStorage.getItem('vipCodesDB_v2')) || defaultCodes;
+    const MAX_USES = 5;
+
+    // --- CẤU HÌNH SPECIAL CODE ---
+    const SPECIAL_CODE = "DAILY-MOGGER"; // Bạn có thể đổi tên code ở đây
+    const SPECIAL_MAX_DAILY = 5;
+
+    window.onload = function() {
+        if (sessionStorage.getItem('isMoggerVerified') === 'true') {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainDashboard').style.display = 'grid';
+        }
+    };
+
+    function checkMyCode() {
+        const userEntered = document.getElementById('codeBox').value.trim().toUpperCase();
+
+        // 1. XỬ LÝ SPECIAL CODE TRƯỚC
+        if (userEntered === SPECIAL_CODE) {
+            // Kiểm tra xem code có đang được activate không (Mặc định là true)
+            let isSpecialActive = localStorage.getItem('specialCodeActive') !== 'false';
+            if (!isSpecialActive) {
+                alert("Special code is currently deactivated. It's over.");
+                return;
+            }
+
+            let today = new Date().toDateString();
+            let specialStats = JSON.parse(localStorage.getItem('specialCodeStats')) || { date: today, uses: 0 };
+
+            // Reset lượt dùng nếu đã sang ngày mới
+            if (specialStats.date !== today) {
+                specialStats = { date: today, uses: 0 };
+            }
+
+            // Kiểm tra giới hạn 10 lần/ngày
+            if (specialStats.uses < SPECIAL_MAX_DAILY) {
+                specialStats.uses++;
+                localStorage.setItem('specialCodeStats', JSON.stringify(specialStats));
+                sessionStorage.setItem('isMoggerVerified', 'true');
+
+                alert(`Top tier genetics! Special code used. ${SPECIAL_MAX_DAILY - specialStats.uses} uses left today.`);
+
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainDashboard').style.display = 'grid';
+                return;
+            } else {
+                alert("Daily code is cooked. Max 5 uses reached for today. Try again tomorrow.");
+                return;
+            }
+        }
+
+        // 2. XỬ LÝ STANDARD CODES (Logic cũ)
+        if (vipCodesDB.hasOwnProperty(userEntered)) {
+            let currentUses = vipCodesDB[userEntered];
+
+            if (currentUses < MAX_USES) {
+                vipCodesDB[userEntered]++;
+                localStorage.setItem('vipCodesDB_v2', JSON.stringify(vipCodesDB));
+                sessionStorage.setItem('isMoggerVerified', 'true');
+
+                alert(`Valid genetics, bro. ${MAX_USES - vipCodesDB[userEntered]} uses left before it's over for this code.`);
+
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainDashboard').style.display = 'grid';
+            } else {
+                alert("Code is cooked. Max uses reached. It's officially over for you.");
+            }
+        } else {
+            alert("Invalid code. Check it and try again.");
+        }
+    }
+
+    // --- HÀM ADMIN: BẬT/TẮT SPECIAL CODE ---
+    // Gọi hàm này bằng cách gõ toggleSpecialCode() trong Console (F12) hoặc gán vào 1 nút ẩn
+    function toggleSpecialCode() {
+        let isActive = localStorage.getItem('specialCodeActive') !== 'false';
+        isActive = !isActive; 
+        localStorage.setItem('specialCodeActive', isActive.toString());
+        
+        if (isActive) {
+            alert(`Special Code (${SPECIAL_CODE}) is now ACTIVATED!`);
+        } else {
+            alert(`Special Code (${SPECIAL_CODE}) is now DEACTIVATED!`);
+        }
+    }
+
+    // --- TAB NAVIGATION LOGIC ---
+    function openTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(content => {
+            content.classList.remove('active');
+        });
+
+        document.querySelectorAll('.tab-btn').forEach(button => {
+            button.classList.remove('active');
+        });
+
+        document.getElementById(tabId).classList.add('active');
+        
+        const clickedBtn = Array.from(document.querySelectorAll('.tab-btn')).find(btn => btn.getAttribute('onclick')?.includes(tabId));
+        if (clickedBtn) clickedBtn.classList.add('active');
+
+        if (tabId === 'history') {
+            loadHistory();
+        }
+    }
+
+    // --- POLLING LOGIC: TRACK LAB WINDOW ---
+    let labObserverInterval;
+
+    function openLab(labUrl) {
+        const labWindow = window.open(labUrl, '_blank', 'width=1024,height=800');
+        
+        if (!labWindow) {
+            alert("Please allow popups for this site to run the Lab!");
+            return;
+        }
+
+        if (labObserverInterval) clearInterval(labObserverInterval);
+        
+        let latestScore = null; 
+        let latestDetails = null; 
+
+        labObserverInterval = setInterval(() => {
+            if (labWindow.closed) {
+                clearInterval(labObserverInterval);
+                
+                if (latestScore && latestDetails) {
+                    saveToHistory(latestScore, latestDetails, labUrl); 
+                    openTab('history'); 
+                }
+                return; 
+            }
+
+            try {
+                if (labUrl.includes('lab4')) {
+                    const lab4Data = labWindow.faceAnalysisScores;
+                    if (lab4Data) {
+                        const s = lab4Data.side;
+                        const f = lab4Data.front;
+                        let currentTotal = null;
+
+                        if (s && f) {
+                            let combinedDimo = ((s.dimo * 2) + f.dimo) / 3;
+                            let combinedAngularity = ((s.angularity * 2) + f.angularity) / 3;
+                            let combinedLeanest = (s.leanest + f.leanest) / 2;
+                            currentTotal = (((combinedDimo/10) * 2) + combinedLeanest + (combinedAngularity/10)) / 4;
+                        } else if (s) {
+                            currentTotal = (((s.dimo/10) * 2) + s.leanest + (s.angularity/10)) / 4;
+                        } else if (f) {
+                            currentTotal = (((f.dimo/10) * 2) + f.leanest + (f.angularity/10)) / 4;
+                        }
+
+                        if (currentTotal !== null) {
+                            latestScore = currentTotal.toFixed(2);
+                            latestDetails = {
+                                type: 'lab4',
+                                side: s ? JSON.parse(JSON.stringify(s)) : null,
+                                front: f ? JSON.parse(JSON.stringify(f)) : null
+                            };
+                        }
+                    }
+                } else {
+                    const doc = labWindow.document;
+                    const scoreElem = doc.getElementById('res-tier-score');
+                    
+                    if (scoreElem && scoreElem.innerText && scoreElem.innerText.includes('/ 10')) {
+                        latestScore = scoreElem.innerText.split('/')[0].trim();
+                        const isSideLab = !!doc.getElementById('res-vector');
+
+                        if (isSideLab) {
+                            latestDetails = {
+                                type: 'side',
+                                vector: doc.getElementById('res-vector')?.innerText.trim() || 'N/A',
+                                maxilla: doc.getElementById('res-maxilla')?.innerText.trim() || 'N/A',
+                                gonial: doc.getElementById('res-gonial')?.innerText.trim() || 'N/A',
+                                eline: doc.getElementById('res-eline-lower')?.innerText.trim() || 'N/A',
+                                facialAngle: doc.getElementById('res-facial-angle')?.innerText.trim() || 'N/A'
+                            };
+                        } else {
+                            latestDetails = {
+                                type: 'front',
+                                profile: doc.getElementById('res-profile')?.innerText.trim() || 'N/A',
+                                eyes: doc.getElementById('res-eye-ratio')?.innerText.trim() || 'N/A',
+                                jawAngle: doc.getElementById('res-chin-angle')?.innerText.trim() || 'N/A',
+                                thirds: doc.getElementById('res-thirds')?.innerText.trim() || 'N/A',
+                                skull: doc.getElementById('res-skull-type')?.innerText.replace(/\n/g, ' ').trim() || 'N/A' 
+                            };
+                        }
+                    }
+                }
+            } catch (e) {
+                // Ignore cross-origin errors
+            }
+        }, 500); 
+    }
+
+    // --- SCORE COLLECTOR LOGIC ---
+    let selectedScoresTracker = new Set();
+
+    function toggleScoreSelection(event, index) {
+        event.stopPropagation(); // Prevents the card's dropdown from opening when clicking the checkbox
+        if (selectedScoresTracker.has(index)) {
+            selectedScoresTracker.delete(index);
+        } else {
+            selectedScoresTracker.add(index);
+        }
+        updateMeanCalculatorUI();
+    }
+
+    function clearScoreSelection(event) {
+        if(event) event.stopPropagation();
+        selectedScoresTracker.clear();
+        updateMeanCalculatorUI();
+        loadHistory(); // Re-render to clear the checkboxes
+    }
+
+    function updateMeanCalculatorUI() {
+        let ui = document.getElementById('mean-collector-widget');
+        
+        // Inject UI if it doesn't exist yet
+        if (!ui) {
+            ui = document.createElement('div');
+            ui.id = 'mean-collector-widget';
+            ui.style.cssText = "position: fixed; bottom: 20px; right: 20px; background: rgba(20, 20, 20, 0.95); border: 1px solid var(--primary-color, #38bdf8); color: #fff; padding: 15px 20px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.8); z-index: 9999; display: none; min-width: 220px; backdrop-filter: blur(5px);";
+            document.body.appendChild(ui);
+        }
+
+        if (selectedScoresTracker.size === 0) {
+            ui.style.display = 'none';
+            return;
+        }
+
+        let totalScore = 0;
+        let history = JSON.parse(localStorage.getItem('labStatsDB')) || [];
+        
+        selectedScoresTracker.forEach(idx => {
+            if(history[idx]) {
+                let scoreValue = parseFloat(history[idx].pslScore.split('/')[0].trim());
+                totalScore += scoreValue;
+            }
+        });
+
+        let meanScore = totalScore / selectedScoresTracker.size;
+
+        ui.style.display = 'block';
+        ui.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; margin-bottom: 10px;">
+                <span style="font-weight: bold; color: var(--primary-color, #38bdf8);">📊 Score Collector</span>
+                <span style="font-size: 0.8rem; background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px;">${selectedScoresTracker.size} selected</span>
+            </div>
+            <div style="font-size: 1.5rem; font-weight: 800; text-align: center; margin-bottom: 10px;">
+                ${meanScore.toFixed(2)} <span style="font-size: 0.9rem; color: var(--text-muted, #aaa); font-weight: normal;">/ 10</span>
+            </div>
+            <button onclick="clearScoreSelection(event)" style="width: 100%; background: #ef4444; color: white; border: none; padding: 8px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">Clear Selection</button>
+        `;
+    }
+
+    // --- HISTORY & STATS LOGIC ---
+    function saveToHistory(score, details, labUrl) { 
+        let history = JSON.parse(localStorage.getItem('labStatsDB')) || [];
+        
+        let labTitle = 'Unknown Lab';
+        if (labUrl.includes('lab1')) labTitle = 'Front Harmony';
+        else if (labUrl.includes('lab2')) labTitle = 'Side Harmony';
+        else if (labUrl.includes('lab3')) labTitle = 'Coloring & Features'; 
+        else if (labUrl.includes('lab4')) labTitle = 'Angularity & Dimo';
+
+        history.push({
+            labName: labTitle,
+            pslScore: score + " / 10",
+            date: new Date().toLocaleString(),
+            image: "",
+            details: details 
+        });
+        
+        localStorage.setItem('labStatsDB', JSON.stringify(history));
+    }
+
+    function deleteRecord(index, event) {
+        event.stopPropagation();
+        
+        if (confirm("Are you sure you want to delete this scan?")) {
+            let history = JSON.parse(localStorage.getItem('labStatsDB')) || [];
+            history.splice(index, 1); 
+            localStorage.setItem('labStatsDB', JSON.stringify(history));
+            
+            // Clear selection so indexes don't break
+            selectedScoresTracker.clear();
+            updateMeanCalculatorUI();
+            
+            loadHistory(); 
+        }
+    }
+
+    function toggleDetails(index) {
+        const detailsDiv = document.getElementById(`details-${index}`);
+        const iconSpan = document.getElementById(`toggle-icon-${index}`);
+        
+        if (detailsDiv.style.display === 'none' || detailsDiv.style.display === '') {
+            detailsDiv.style.display = 'grid';
+            iconSpan.innerText = '▲ Hide details';
+        } else {
+            detailsDiv.style.display = 'none';
+            iconSpan.innerText = '▼ Show details';
+        }
+    }
+
+    function cleanData(str) {
+        if (!str || typeof str !== 'string') return 'N/A';
+        return str.split('- Score')[0].trim();
+    }
+
+    function loadHistory() {
+        const container = document.getElementById('statsContainer');
+        const labHistory = JSON.parse(localStorage.getItem('labStatsDB')) || [];
+
+        if (labHistory.length === 0) {
+            container.innerHTML = `<p style="color: var(--text-muted); text-align: center; grid-column: 1/-1; padding: 40px 0;">No records found. Complete a lab to see your stats here.</p>`;
+            return;
+        }
+
+        const htmlArray = labHistory.map((record, index) => {
+            let detailsHtml = '';
+            const isChecked = selectedScoresTracker.has(index) ? 'checked' : '';
+            
+            if (record.details) {
+                if (record.details.type === 'lab4') {
+                    let s = record.details.side;
+                    let f = record.details.front;
+                    let contentHtml = '';
+
+                    if (s && f) {
+                        let combinedDimo = ((s.dimo * 2) + f.dimo) / 3;
+                        let combinedAngularity = ((s.angularity * 2) + f.angularity) / 3;
+                        let combinedLeanest = (s.leanest + f.leanest) / 2;
+                        let avgBf = (s.bf + f.bf) / 2;
+
+                        contentHtml = `
+                            <span>🧬 <b>Total Dimo:</b> ${combinedDimo.toFixed(2)}/100</span>
+                            <span>📐 <b>Total Angularity:</b> ${combinedAngularity.toFixed(2)}/100</span>
+                            <span>🔥 <b>Avg Leanness:</b> ${combinedLeanest.toFixed(2)}/10</span>
+                            <span>⚖️ <b>Est. Body Fat:</b> ${avgBf.toFixed(2)}%</span>
+                            <span style="grid-column: 1 / -1; margin-top: 4px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 6px; font-style: italic;">
+                                * Combined from Side & Front analysis
+                            </span>
+                        `;
+                    } else if (s || f) {
+                        let data = s ? s : f;
+                        let viewName = s ? 'Side Profile' : 'Front Profile';
+                        contentHtml = `
+                            <span>👁️ <b>Scanned View:</b> ${viewName}</span>
+                            <span>🧬 <b>Dimo Index:</b> ${data.dimo.toFixed(2)}/100</span>
+                            <span>📐 <b>Angularity:</b> ${data.angularity.toFixed(2)}/100</span>
+                            <span>🔥 <b>Leanness:</b> ${data.leanest.toFixed(2)}/10 (${data.bf.toFixed(2)}% BF)</span>
+                            <span style="grid-column: 1 / -1; margin-top: 4px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 6px; font-style: italic; color: #f87171;">
+                                ⚠️ Incomplete scan (Missing opposite angle)
+                            </span>
+                        `;
+                    }
+
+                    detailsHtml = `
+                        <div id="details-${index}" style="display: none; font-size: 0.82rem; color: var(--text-muted); margin-top: 12px; grid-template-columns: 1fr 1fr; gap: 8px; background: rgba(255, 255, 255, 0.05); padding: 10px; border-radius: 8px; line-height: 1.4;">
+                            ${contentHtml}
+                        </div>
+                    `;
+                } 
+                else if (record.details.type === 'side') {
+                    detailsHtml = `
+                        <div id="details-${index}" style="display: none; font-size: 0.82rem; color: var(--text-muted); margin-top: 12px; grid-template-columns: 1fr 1fr; gap: 8px; background: rgba(255, 255, 255, 0.05); padding: 10px; border-radius: 8px; line-height: 1.4;">
+                            <span>📈 <b>Vector:</b> ${cleanData(record.details.vector)}</span>
+                            <span>💀 <b>Maxilla:</b> ${cleanData(record.details.maxilla)}</span>
+                            <span>📐 <b>Gonial:</b> ${cleanData(record.details.gonial)}</span>
+                            <span>👄 <b>E-Line:</b> ${cleanData(record.details.eline)}</span>
+                            <span style="grid-column: 1 / -1; margin-top: 4px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 6px;">
+                                🗿 <b>Facial Angle:</b> ${cleanData(record.details.facialAngle)}
+                            </span>
+                        </div>
+                    `;
+                } 
+                else {
+                    detailsHtml = `
+                        <div id="details-${index}" style="display: none; font-size: 0.82rem; color: var(--text-muted); margin-top: 12px; grid-template-columns: 1fr 1fr; gap: 8px; background: rgba(255, 255, 255, 0.05); padding: 10px; border-radius: 8px; line-height: 1.4;">
+                            <span>📐 <b>Face Ratio:</b> ${cleanData(record.details.profile)}</span>
+                            <span>👁️ <b>Eyes:</b> ${cleanData(record.details.eyes)}</span>
+                            <span>🗿 <b>Jaw Angle:</b> ${cleanData(record.details.jawAngle)}</span>
+                            <span>📏 <b>Thirds:</b> ${cleanData(record.details.thirds)}</span>
+                            <span style="grid-column: 1 / -1; margin-top: 4px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 6px;">
+                                💀 <b>Archetype:</b> ${cleanData(record.details.skull)}
+                            </span>
+                        </div>
+                    `;
+                }
+            }
+
+            return `
+            <div class="card" onclick="toggleDetails(${index})" style="cursor: pointer; display: flex; flex-direction: row; padding: 16px; align-items: flex-start; transition: transform 0.2s, box-shadow 0.2s; position: relative;">
+                
+                <div style="display: flex; align-items: center; justify-content: center; padding-right: 12px; height: 70px;">
+                    <input type="checkbox" ${isChecked} onclick="toggleScoreSelection(event, ${index})" style="width: 20px; height: 20px; cursor: pointer; accent-color: var(--primary-color, #38bdf8);">
+                </div>
+
+                ${record.image 
+                    ? `<img src="${record.image}" alt="Lab Scan" style="width: 70px; height: 70px; object-fit: cover; border-radius: 10px; border: 2px solid var(--border-color); flex-shrink: 0;">` 
+                    : `<div class="card-icon" style="width: 70px; height: 70px; flex-shrink: 0; display:flex; align-items:center; justify-content:center; font-size: 2rem;">👤</div>`
+                }
+                <div style="flex-grow: 1; padding-left: 14px; min-width: 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div>
+                            <h3 style="font-size: 1.1rem; color: var(--primary-color); margin: 0;">${record.labName}</h3>
+                            <p style="font-size: 0.85rem; margin-top: 3px; color: var(--text-muted);">Date: ${record.date}</p>
+                        </div>
+                        <div style="display: flex; flex-direction: column; align-items: flex-end;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div style="font-weight: 800; background: rgba(56, 189, 248, 0.1); color: var(--text-main); padding: 5px 12px; border-radius: 6px; display: flex; align-items: center; white-space: nowrap;">
+                                    Total: <span style="color: var(--primary-color); margin-left: 5px;">${record.pslScore}</span>
+                                </div>
+                                <button onclick="deleteRecord(${index}, event)" style="background: none; border: none; cursor: pointer; padding: 0; font-size: 1.2rem; filter: grayscale(1); opacity: 0.6; transition: 0.2s;" onmouseover="this.style.opacity='1'; this.style.filter='grayscale(0)'" onmouseout="this.style.opacity='0.6'; this.style.filter='grayscale(1)'" title="Delete record">🗑️</button>
+                            </div>
+                            <span id="toggle-icon-${index}" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px; opacity: 0.8;">▼ Show details</span>
+                        </div>
+                    </div>
+                    ${detailsHtml}
+                </div>
+            </div>
+            `;
+        });
+        
+        container.innerHTML = htmlArray.reverse().join('');
+    }
+
+    function clearHistory() {
+        if(confirm("Are you sure you want to delete all your scan history? This action is permanent.")) {
+            localStorage.removeItem('labStatsDB');
+            selectedScoresTracker.clear();
+            updateMeanCalculatorUI();
+            loadHistory();
+        }
+    }
+</script>
+</body>
+</html>

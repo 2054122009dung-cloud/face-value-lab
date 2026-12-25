@@ -276,6 +276,12 @@
         .hm-row{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #e3e7ee;padding-top:8px;font-size:.9rem}
         .hm-row span:first-child{color:#5d6880}
         .hm-col button{margin-top:auto;background:#2447c6;color:#fff;border:0;border-radius:8px;padding:11px;font-weight:600;cursor:pointer}
+    
+        .hm-scroll{overflow-x:auto}
+        .hm-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.82rem}
+        .hm-table th,.hm-table td{text-align:left;padding:5px 6px;border-bottom:1px solid #8884}
+        .hm-sum{font-size:.9rem}
+        .hm-pdf{margin-top:12px;padding:9px 14px;border:0;border-radius:8px;background:#2447c6;color:#fff;font-weight:600;cursor:pointer}
     </style>
 </head>
 <body>
@@ -428,25 +434,52 @@
         }
     }
 
-    // --- HARMONY: FRONT + SIDE ---
+
+    // --- HARMONY: snapshot of lab1 (front + side) ---
+    // Same formula as lab1: (points + max) / (2 * max) minus the 3.93% deduction
+    function harmonySnapshot(rows) {
+        const done = (rows || []).filter(r => r.pts != null);
+        if (!done.length) return null;
+        const sum = f => done.reduce((a, r) => a + f(r), 0);
+        const points = sum(r => r.pts), max = sum(r => r.m.t1);
+        return {
+            type: 'harmony', points, max, total: rows.length,
+            percent: ((points + max) / (2 * max) - 0.0393) * 100,
+            average: sum(r => r.s10) / done.length,
+            metrics: done.map(r => ({ name: r.m.name, cat: r.m.cat, ideal: r.m.ideal, value: r.text, s10: r.s10, pts: r.pts }))
+        };
+    }
+    const esc = v => String(v).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+    function harmonyReport(d) {
+        const cats = [...new Set(d.metrics.map(m => m.cat))];
+        const head = `<p class="hm-sum">Harmony <b>${d.percent.toFixed(1)}%</b> · Average <b>${d.average.toFixed(1)}/10</b> · Measured <b>${d.metrics.length}/${d.total}</b> · ${d.points.toFixed(1)}/${d.max} points</p>`;
+        return head + cats.map(c => {
+            const list = d.metrics.filter(m => m.cat === c);
+            const avg = list.reduce((a, m) => a + m.s10, 0) / list.length;
+            return `<div class="hm-scroll"><table class="hm-table"><thead><tr><th>${esc(c)} (${avg.toFixed(1)})</th><th>Value</th><th>Ideal</th><th>Score</th></tr></thead><tbody>${list.map(m => `<tr><td>${esc(m.name)}</td><td>${esc(m.value)}</td><td>${esc(m.ideal)}</td><td>${m.s10.toFixed(1)}</td></tr>`).join('')}</tbody></table></div>`;
+        }).join('');
+    }
+    function exportPdf(event, index) {
+        event.stopPropagation();
+        const r = (JSON.parse(localStorage.getItem('labStatsDB')) || [])[index];
+        if (!r) return;
+        const w = window.open('', '_blank');
+        if (!w) { alert('Please allow popups to save the PDF.'); return; }
+        w.document.write(`<!DOCTYPE html><meta charset="utf-8"><title>Face Value Lab - Harmony</title><style>body{font:12px system-ui,sans-serif;margin:24px;color:#101a33}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{text-align:left;border-bottom:1px solid #ccc;padding:4px 6px}tr{break-inside:avoid}th:not(:first-child),td:not(:first-child){width:18%}</style><h1>Face Value Lab: Harmony report</h1><p>${esc(r.date)}</p>${harmonyReport(r.details)}`);
+        w.document.close();
+        w.focus();
+        setTimeout(() => w.print(), 300);
+    }
+
+    // --- HARMONY PANEL ---
     function renderHarmony() {
         const history = JSON.parse(localStorage.getItem('labStatsDB')) || [];
-        const esc = v => String(v).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-        const views = [
-            { title: 'Front', name: 'Front Harmony', url: 'lab1/', rows: [['profile','Profile'],['eyes','Eye ratio'],['jawAngle','Chin angle'],['thirds','Facial thirds'],['skull','Skull type']] },
-            { title: 'Side', name: 'Side Harmony', url: 'lab2/', rows: [['vector','Orbital vector'],['maxilla','Maxilla'],['gonial','Gonial angle'],['eline','E-line, lower lip'],['facialAngle','Facial angle']] }
-        ];
-        const scores = [];
-        const cols = views.map(v => {
-            const last = history.filter(r => r.labName === v.name).pop();
-            if (last) scores.push(parseFloat(last.pslScore));
-            return `<div class="hm-col"><h3>${v.title} view</h3>
-                <div class="hm-score">${last ? esc(last.pslScore) : 'Not measured'}</div>
-                ${v.rows.map(([k, label]) => `<div class="hm-row"><span>${label}</span><span>${esc(last?.details?.[k] || '–')}</span></div>`).join('')}
-                <button onclick="openLab('${v.url}')">Measure ${v.title.toLowerCase()} view</button></div>`;
-        });
-        const total = scores.length === 2 ? ((scores[0] + scores[1]) / 2).toFixed(2) + ' / 10' : '–';
-        document.getElementById('hm').innerHTML = `<div class="hm-top"><div><h2>Harmony</h2><small>Average of the latest front and side scores</small></div><b>${total}</b></div><div class="hm-grid">${cols.join('')}</div>`;
+        let index = -1;
+        history.forEach((r, i) => { if (r.details?.type === 'harmony') index = i; });
+        const d = history[index]?.details;
+        document.getElementById('hm').innerHTML = `<div class="hm-top"><div><h2>Harmony</h2><small>Front and side are measured in one lab</small></div><b>${d ? d.percent.toFixed(1) + '%' : '–'}</b></div>
+            <div class="hm-col">${d ? harmonyReport(d) + `<button onclick="exportPdf(event, ${index})">Save as PDF</button>` : '<p>No measurement yet. Measure, then close the lab window to save.</p>'}
+            <button onclick="openLab('lab1/')">Measure harmony</button></div>`;
     }
     window.addEventListener('DOMContentLoaded', renderHarmony);
 
@@ -525,6 +558,12 @@
                                 front: f ? JSON.parse(JSON.stringify(f)) : null
                             };
                         }
+                    }
+                } else if (labUrl.includes('lab1')) {
+                    const snap = harmonySnapshot(labWindow.hsRows);
+                    if (snap) {
+                        latestScore = (snap.percent / 10).toFixed(2);
+                        latestDetails = snap;
                     }
                 } else {
                     const doc = labWindow.document;
@@ -627,7 +666,7 @@
         let history = JSON.parse(localStorage.getItem('labStatsDB')) || [];
         
         let labTitle = 'Unknown Lab';
-        if (labUrl.includes('lab1')) labTitle = 'Front Harmony';
+        if (labUrl.includes('lab1')) labTitle = 'Harmony';
         else if (labUrl.includes('lab2')) labTitle = 'Side Harmony';
         else if (labUrl.includes('lab3')) labTitle = 'Coloring & Features'; 
         else if (labUrl.includes('lab4')) labTitle = 'Angularity & Dimo';
@@ -731,6 +770,10 @@
                         </div>
                     `;
                 } 
+                else if (record.details.type === 'harmony') {
+                    detailsHtml = `<div id="details-${index}" onclick="event.stopPropagation()" style="display:none;margin-top:12px;cursor:default">
+                        <div style="grid-column:1/-1">${harmonyReport(record.details)}<button class="hm-pdf" onclick="exportPdf(event, ${index})">Save as PDF</button></div></div>`;
+                }
                 else if (record.details.type === 'side') {
                     detailsHtml = `
                         <div id="details-${index}" style="display: none; font-size: 0.82rem; color: var(--text-muted); margin-top: 12px; grid-template-columns: 1fr 1fr; gap: 8px; background: rgba(255, 255, 255, 0.05); padding: 10px; border-radius: 8px; line-height: 1.4;">

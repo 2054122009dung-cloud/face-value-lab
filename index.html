@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Face Value Lab</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -264,6 +265,17 @@
           .tab-content{grid-column:2;grid-row:2}
         }
         @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+    
+        #hm{grid-column:1/-1;background:#f3f5f8;color:#101a33;border-radius:16px;padding:20px}
+        #hm,#hm *{font-family:"IBM Plex Sans",system-ui,sans-serif}
+        .hm-top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+        .hm-top b{font-size:2rem}
+        .hm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px}
+        .hm-col{background:#fff;border:1px solid #e3e7ee;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+        .hm-score{font-size:1.6rem;font-weight:600;color:#2447c6}
+        .hm-row{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #e3e7ee;padding-top:8px;font-size:.9rem}
+        .hm-row span:first-child{color:#5d6880}
+        .hm-col button{margin-top:auto;background:#2447c6;color:#fff;border:0;border-radius:8px;padding:11px;font-weight:600;cursor:pointer}
     </style>
 </head>
 <body>
@@ -285,21 +297,7 @@
 
         <div class="tabs"><button class="tab-btn active" onclick="openTab('harmony')">Harmony</button><button class="tab-btn" onclick="openTab('dimorphism')">Dimorphism</button><button class="tab-btn" onclick="openTab('angularity')">Angularity</button><button class="tab-btn" onclick="openTab('coloring')">Phenotypes</button><button class="tab-btn" onclick="openTab('appeal')">Appeal</button><button class="tab-btn" onclick="openTab('misc')">Misc</button><button class="tab-btn" onclick="openTab('history')">My stats</button></div>
 
-        <div id="harmony" class="tab-content active">
-            <div onclick="openLab('lab1/')" class="card">
-                <div class="card-icon">F</div>
-                <h3>Front Harmony</h3>
-                <p>Analyze the golden ratio, symmetry, and overall facial harmony from the front profile.</p>
-                <div class="card-footer">Initiate Lab 1</div>
-            </div>
-
-            <div onclick="openLab('lab2/')" class="card">
-                <div class="card-icon">S</div>
-                <h3>Side Harmony</h3>
-                <p>Evaluate the side profile, jawline contour, nasal projection, and chin projection for lateral balance.</p>
-                <div class="card-footer">Initiate Lab 2</div>
-            </div>
-        </div>
+        <div id="harmony" class="tab-content active"><div id="hm"></div></div>
 
         <div id="coloring" class="tab-content">
             <div onclick="openLab('lab3/')" class="card">
@@ -430,6 +428,28 @@
         }
     }
 
+    // --- HARMONY: FRONT + SIDE ---
+    function renderHarmony() {
+        const history = JSON.parse(localStorage.getItem('labStatsDB')) || [];
+        const esc = v => String(v).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+        const views = [
+            { title: 'Front', name: 'Front Harmony', url: 'lab1/', rows: [['profile','Profile'],['eyes','Eye ratio'],['jawAngle','Chin angle'],['thirds','Facial thirds'],['skull','Skull type']] },
+            { title: 'Side', name: 'Side Harmony', url: 'lab2/', rows: [['vector','Orbital vector'],['maxilla','Maxilla'],['gonial','Gonial angle'],['eline','E-line, lower lip'],['facialAngle','Facial angle']] }
+        ];
+        const scores = [];
+        const cols = views.map(v => {
+            const last = history.filter(r => r.labName === v.name).pop();
+            if (last) scores.push(parseFloat(last.pslScore));
+            return `<div class="hm-col"><h3>${v.title} view</h3>
+                <div class="hm-score">${last ? esc(last.pslScore) : 'Not measured'}</div>
+                ${v.rows.map(([k, label]) => `<div class="hm-row"><span>${label}</span><span>${esc(last?.details?.[k] || '–')}</span></div>`).join('')}
+                <button onclick="openLab('${v.url}')">Measure ${v.title.toLowerCase()} view</button></div>`;
+        });
+        const total = scores.length === 2 ? ((scores[0] + scores[1]) / 2).toFixed(2) + ' / 10' : '–';
+        document.getElementById('hm').innerHTML = `<div class="hm-top"><div><h2>Harmony</h2><small>Average of the latest front and side scores</small></div><b>${total}</b></div><div class="hm-grid">${cols.join('')}</div>`;
+    }
+    window.addEventListener('DOMContentLoaded', renderHarmony);
+
     // --- TAB NAVIGATION LOGIC ---
     function openTab(tabId) {
         document.querySelectorAll('.tab-content').forEach(content => {
@@ -445,6 +465,7 @@
         const clickedBtn = Array.from(document.querySelectorAll('.tab-btn')).find(btn => btn.getAttribute('onclick')?.includes(tabId));
         if (clickedBtn) clickedBtn.classList.add('active');
 
+        if (tabId === 'harmony') renderHarmony();
         if (tabId === 'history') {
             loadHistory();
         }
